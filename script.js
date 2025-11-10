@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   const circle = document.querySelector('#orb .circle');
+  const breathText = document.querySelector('.breath-text');
   const outroText = document.querySelector('.outro-text');
 
   const canvases = [
@@ -17,10 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const ctxs = canvases.map(c => c.getContext('2d'));
 
   let screenIndex = 0;
-  let breathingInterval = null;
-  let isHovering = false;
-  let isTransitioning = false;
-  let hoverTimeout;
 
   // Resize canvases
   function resizeAll() {
@@ -58,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function nextScreen() {
     const currentScreen = screens[screenIndex];
 
-    if (screenIndex === 1 || screenIndex > 1) {
+    if (screenIndex >= 1) {
       currentScreen.classList.add('fade-out');
       setTimeout(() => {
         currentScreen.style.display = 'none';
@@ -85,66 +82,103 @@ document.addEventListener('DOMContentLoaded', () => {
   screens[1].addEventListener('click', nextScreen);
   screens[2].addEventListener('click', nextScreen);
 
-  // Idle floating
+  // Idle floating animation
   circle.classList.add('idle');
 
-  // Breathing function
-  function breathe() {
-    if (isTransitioning) return;
-    isTransitioning = true;
+  let isHovering = false;
+  let interruptTimeout = null;
+  let breathingStartTime = null;
+  let breathingInterval = null;
+  /* TWEAK NUMBERS HERE AND HERE ONLY, ADJUST TO MATCH IN style.css */
+  const BREATH_DURATION = 22000; // 22s total
+  const INHALE_DURATION = 8000; // 8s
+  const HOLD_DURATION = 6000; // 6s
+  const EXHALE_DURATION = 8000; // 8s
 
-    circle.style.transition = 'transform 4s ease-in-out';
-    circle.style.transform = 'translate(-50%, -50%) scale(3.9)'; // inhale
-
-    setTimeout(() => {
-      circle.style.transition = 'transform 7s linear';
-      circle.style.transform = 'translate(-50%, -50%) scale(3.9)'; // hold
-
-      setTimeout(() => {
-        circle.style.transition = 'transform 8s ease-in-out';
-        circle.style.transform = 'translate(-50%, -50%) scale(1)'; // exhale
-
-        setTimeout(() => { isTransitioning = false; }, 8000);
-      }, 7000);
-    }, 4000);
+  // Update text based on breathing phase
+  function updateBreathText() {
+    if (!isHovering || !breathingStartTime) return;
+    
+    const elapsed = (Date.now() - breathingStartTime) % BREATH_DURATION;
+    
+    if (elapsed < INHALE_DURATION) {
+      breathText.textContent = 'breathe in';
+    } else if (elapsed < INHALE_DURATION + HOLD_DURATION) {
+      breathText.textContent = 'hold';
+    } else {
+      breathText.textContent = 'breathe out';
+    }
   }
 
-  // Hover breathing
-  circle.addEventListener('pointerenter', () => {
-    if (isHovering || isTransitioning) return;
+  // Handle hover: start breathing animation
+  circle.addEventListener('mouseenter', () => {
     isHovering = true;
-    clearTimeout(hoverTimeout);
-    clearInterval(breathingInterval);
-
-    circle.style.animationPlayState = 'paused';
-    circle.classList.remove('idle');
-
-    breathe();
-    breathingInterval = setInterval(breathe, 19000);
+    
+    // Clear any interrupt timeout
+    if (interruptTimeout) {
+      clearTimeout(interruptTimeout);
+      interruptTimeout = null;
+    }
+    
+    // Remove any previous state classes
+    circle.classList.remove('interrupted', 'recovering', 'idle');
+    
+    // Strip inline styles
+    circle.style.animation = '';
+    circle.style.transition = '';
+    circle.style.transform = '';
+    
+    // Add breathing animation class
+    circle.classList.add('breathing');
+    
+    // Track breathing start time and update text
+    breathingStartTime = Date.now();
+    updateBreathText();
+    
+    // Update text continuously
+    breathingInterval = setInterval(updateBreathText, 100);
   });
 
-  circle.addEventListener('pointerleave', () => {
-    hoverTimeout = setTimeout(() => {
-      isHovering = false;
+  // Handle hover out: shake then recover
+  circle.addEventListener('mouseleave', () => {
+    isHovering = false;
+    
+    // Clear breathing interval
+    if (breathingInterval) {
       clearInterval(breathingInterval);
-
-      circle.style.transition = 'transform 0.6s ease';
-      circle.style.transform = 'translate(-50%, -50%) scale(1)';
-
-      circle.style.animationPlayState = 'running';
-      circle.classList.add('idle');
-      isTransitioning = false;
-    }, 200);
+      breathingInterval = null;
+    }
+    breathingStartTime = null;
+    
+    // Reset text
+    breathText.textContent = 'hover to breathe';
+    
+    // Remove breathing animation
+    circle.classList.remove('breathing');
+    
+    // Add interrupted state (shake)
+    circle.classList.add('interrupted');
+    
+    // After shake animation completes (300ms), start recovery
+    interruptTimeout = setTimeout(() => {
+      if (!isHovering) {
+        // Remove interrupted state
+        circle.classList.remove('interrupted');
+        circle.classList.add('recovering');
+        
+        // Clean up recovering class after transition and return to idle
+        setTimeout(() => {
+          if (!isHovering) {
+            circle.classList.remove('recovering');
+            circle.classList.add('idle');
+          }
+        }, 500);
+      }
+    }, 300);
   });
 
   // Click orb to go to outro
   circle.addEventListener('click', () => {
-    clearInterval(breathingInterval);
-    isHovering = false;
-    circle.style.transition = 'transform 0.5s ease';
-    circle.style.transform = 'translate(-50%, -50%) scale(1)';
-    circle.classList.remove('idle');
-
     screens[screenIndex].style.display = 'none';
     screenIndex = screens.length - 1;
     showScreen(screenIndex);

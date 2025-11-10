@@ -4,7 +4,6 @@
   --teal: #9fc4df;
   --size: 50px;
 }
-
 /* GENERAL */
 body {
   margin: 0;
@@ -14,7 +13,6 @@ body {
   color: var(--text-color);
   overflow: hidden;
 }
-
 /* SCREENS */
 .screen {
   width: 100%;
@@ -29,17 +27,14 @@ body {
   text-align: center;
   background: var(--background);
 }
-
 .screen.active {
   display: flex;
   opacity: 1;
 }
-
 .screen.fade-out {
   opacity: 0;
   transition: opacity 1s ease;
 }
-
 /* TEXT */
 .static-text, .intro-text, .outro-text, .breath-text {
   position: relative;
@@ -51,7 +46,6 @@ body {
   font-size: 22px;
   text-align: center;
 }
-
 /* CANVAS */
 canvas {
   position: absolute;
@@ -61,7 +55,6 @@ canvas {
   height: 100%;
   z-index: 1;
 }
-
 /* ORB CONTAINER */
 #orb {
   position: relative;
@@ -72,7 +65,6 @@ canvas {
   justify-content: center;
   align-items: center;
 }
-
 /* the circle */
 .circle {
   width: var(--size);
@@ -82,27 +74,14 @@ canvas {
   display: block;
   box-shadow: 0 8px 20px rgba(0,0,0,0.12);
   transform-origin: center center;
-  transition: transform 200ms ease;
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) scale(1);
   z-index: 2;
+  cursor: pointer;
 }
-
-/* keyframes: quick expand then slow shrink */
-@keyframes expandThenShrink {
-  0%   { transform: translate(-50%, -50%) scale(1); }
-  20%  { transform: translate(-50%, -50%) scale(2); }
-  100% { transform: translate(-50%, -50%) scale(0.5); }
-}
-
-/* one-shot animation on hover (visual only) */
-.circle:hover {
-  animation: expandThenShrink 2.4s cubic-bezier(.22,.9,.38,.99) forwards;
-}
-
-/* idle float when not breathing */
+/* idle float when not hovering */
 @keyframes floatPulse {
   0%   { transform: translate(-50%, -50%) scale(1); }
   25%  { transform: translate(calc(-50% + 5px), calc(-50% - 5px)) scale(1.08); }
@@ -110,11 +89,63 @@ canvas {
   75%  { transform: translate(calc(-50% + 3px), calc(-50% - 3px)) scale(1.07); }
   100% { transform: translate(-50%, -50%) scale(1); }
 }
-
 .circle.idle {
   animation: floatPulse 6s ease-in-out infinite;
 }
 
+/* TWEAK NUMBERS HERE AND HERE ONLY  */
+/* Breathing animation on hover with inhale, hold, exhale phases */
+/* 
+ * BREATHING PARAMETERS - Adjust these percentages to control timing:
+ * 0-30%: Inhale (3s)
+ * 30-60%: Hold (3s) 
+ * 60-100%: Exhale (4s)
+ * Total duration: 10s (set in .circle.breathing)
+ */
+@keyframes breathe {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  36.36% {  /* End of inhale - 8/22 ~ 36.36% */
+    transform: translate(-50%, -50%) scale(6); /* adjust scale(x) where x is the max size of the circle */
+  }
+  63.64% {  /* End of hold - (8+6)/22 ~ 63.64% */
+    transform: translate(-50%, -50%) scale(6); /* also adjust the x here to match above ^ */
+  }
+  100% { /* End of exhale - (8+6+8)/22 = 100% */
+    transform: translate(-50%, -50%) scale(1); 
+  }
+}
+
+.circle.breathing {
+  /* TOTAL BREATH DURATION: inhale 8s, hold 6s, exhale 8s = 22s */
+  animation: breathe 22s ease-in-out infinite;
+}
+
+/* Shake animation on mouse leave */
+@keyframes shake {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  25% {
+    transform: translate(calc(-50% - 1px), -50%) scale(0.99);
+  }
+  50% {
+    transform: translate(calc(-50% + 1px), -50%) scale(0.99);
+  }
+  75% {
+    transform: translate(calc(-50% - 0.5px), -50%) scale(1);
+  }
+}
+.circle.interrupted {
+  animation: shake 0.3s ease-in-out;
+}
+/* Recovery state after interruption */
+.circle.recovering {
+  animation: none;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
 /* BREATH TEXT */
 .breath-text {
   position: absolute;
@@ -122,39 +153,4 @@ canvas {
   left: 50%;
   transform: translateX(-50%);
   font-size: 18px;
-}
-
-
-
-
-.circle2 {
-  width: var(--size);
-  height: var(--size);
-  background: var(--teal);
-  border-radius: 50%;
-  display: block;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-  transform-origin: center center;
-  transition: transform 200ms ease;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(1);
-  z-index: 2;
-}
-
-/* one-shot animation on hover (visual only) */
-.circle2:hover {
-  animation: floatPulseGrow 5s infinite linear;
-}
-
-/* Replace size-changing keyframes with scale-based keyframes so the circle stays centered */
-@keyframes floatPulseGrow {
-  0%   { transform: translate(-50%, -50%) scale(1); }
-  10%  { transform: translate(-50%, -50%) scale(1.2); }
-  20%  { transform: translate(-50%, -50%) scale(1.4); }
-  25%  { transform: translate(-50%, -50%) scale(1.6); }
-  50%  { transform: translate(-50%, -50%) scale(2); }
-  75%  { transform: translate(-50%, -50%) scale(1.6); }
-  100% { transform: translate(-50%, -50%) scale(1); }
 }
