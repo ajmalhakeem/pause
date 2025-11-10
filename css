@@ -1,0 +1,160 @@
+:root {
+  --text-color: #fff;
+  --background: #111;
+  --teal: #9fc4df;
+  --size: 50px;
+}
+
+/* GENERAL */
+body {
+  margin: 0;
+  height: 100vh;
+  background: var(--background);
+  font-family: sans-serif;
+  color: var(--text-color);
+  overflow: hidden;
+}
+
+/* SCREENS */
+.screen {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  background: var(--background);
+}
+
+.screen.active {
+  display: flex;
+  opacity: 1;
+}
+
+.screen.fade-out {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+/* TEXT */
+.static-text, .intro-text, .outro-text, .breath-text {
+  position: relative;
+  z-index: 2;
+  max-width: 420px;
+  line-height: 1.5;
+  padding: 0 20px;
+  color: var(--text-color);
+  font-size: 22px;
+  text-align: center;
+}
+
+/* CANVAS */
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* ORB CONTAINER */
+#orb {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background: var(--background);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* the circle */
+.circle {
+  width: var(--size);
+  height: var(--size);
+  background: var(--teal);
+  border-radius: 50%;
+  display: block;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  transform-origin: center center;
+  transition: transform 200ms ease;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  z-index: 2;
+}
+
+/* keyframes: quick expand then slow shrink */
+@keyframes expandThenShrink {
+  0%   { transform: translate(-50%, -50%) scale(1); }
+  20%  { transform: translate(-50%, -50%) scale(2); }
+  100% { transform: translate(-50%, -50%) scale(0.5); }
+}
+
+/* one-shot animation on hover (visual only) */
+.circle:hover {
+  animation: expandThenShrink 2.4s cubic-bezier(.22,.9,.38,.99) forwards;
+}
+
+/* idle float when not breathing */
+@keyframes floatPulse {
+  0%   { transform: translate(-50%, -50%) scale(1); }
+  25%  { transform: translate(calc(-50% + 5px), calc(-50% - 5px)) scale(1.08); }
+  50%  { transform: translate(calc(-50% - 5px), calc(-50% + 5px)) scale(1.04); }
+  75%  { transform: translate(calc(-50% + 3px), calc(-50% - 3px)) scale(1.07); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+.circle.idle {
+  animation: floatPulse 6s ease-in-out infinite;
+}
+
+/* BREATH TEXT */
+.breath-text {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 18px;
+}
+
+
+
+
+.circle2 {
+  width: var(--size);
+  height: var(--size);
+  background: var(--teal);
+  border-radius: 50%;
+  display: block;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  transform-origin: center center;
+  transition: transform 200ms ease;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  z-index: 2;
+}
+
+/* one-shot animation on hover (visual only) */
+.circle2:hover {
+  animation: floatPulseGrow 5s infinite linear;
+}
+
+/* Replace size-changing keyframes with scale-based keyframes so the circle stays centered */
+@keyframes floatPulseGrow {
+  0%   { transform: translate(-50%, -50%) scale(1); }
+  10%  { transform: translate(-50%, -50%) scale(1.2); }
+  20%  { transform: translate(-50%, -50%) scale(1.4); }
+  25%  { transform: translate(-50%, -50%) scale(1.6); }
+  50%  { transform: translate(-50%, -50%) scale(2); }
+  75%  { transform: translate(-50%, -50%) scale(1.6); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
